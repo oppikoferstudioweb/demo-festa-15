@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#21111F">
+  <title>Save the Date • Valentina XV Anos</title>
+  <meta name="description" content="Guarde essa noite: 18 de Outubro de 2027. Save the Date dos 15 anos de Valentina Moraes. Salve na agenda em um toque.">
+
+  <!-- Open Graph / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://demo-festa-15.vercel.app/save-the-date.html">
+  <meta property="og:title" content="Save the Date • Valentina XV Anos">
+  <meta property="og:description" content="Guarde a data: Sábado, 18 de Outubro de 2027. Em breve enviaremos o convite oficial.">
+  <meta property="og:image" content="https://demo-festa-15.vercel.app/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Favicon Exclusivo XV -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2340223C'/%3E%3Crect x='3' y='3' width='58' height='58' rx='15' fill='none' stroke='%23FB718A' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='26' font-weight='900' fill='%23F1DDBA' text-anchor='middle'%3EXV%3C/text%3E%3C/svg%3E">
+
+  <!-- Mesma Tipografia do Convite: Syne + Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP 3 -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            party: {
+              bg: '#21111F',
+              plum: '#40223C',
+              card: '#2D172B',
+              teal: '#42988F',
+              sage: '#B1C592',
+              cream: '#F1DDBA',
+              pink: '#FB718A',
+              white: '#FFFDF9',
+              muted: '#D4C3CE'
+            }
+          },
+          fontFamily: {
+            display: ['Syne', 'system-ui', 'sans-serif'],
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #21111F;
+      color: #FFFDF9;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .std-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(251, 113, 138, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 86% 24%, rgba(66, 152, 143, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(177, 197, 146, 0.14) 0%, transparent 46%);
+    }
+
+    .std-card {
+      background: linear-gradient(155deg, rgba(64, 34, 60, 0.92) 0%, rgba(33, 17, 31, 0.96) 62%, rgba(66, 152, 143, 0.24) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(241, 221, 186, 0.22);
+      box-shadow: inset 0 1px 0 rgba(241, 221, 186, 0.22), 0 28px 70px rgba(0, 0, 0, 0.62);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-party-bg text-party-white selection:bg-party-pink/40 selection:text-white">
+  <div class="std-ambient" aria-hidden="true"></div>
+
+  <main class="relative z-10 flex min-h-[100svh] items-center justify-center px-4 py-8">
+    <section class="std-reveal std-card w-full max-w-[410px] overflow-hidden rounded-[34px] p-5 sm:p-6">
+      <!-- Topo Teaser -->
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-2 rounded-full border border-party-teal/60 bg-party-teal/25 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-party-cream">
+          <span class="h-1.5 w-1.5 rounded-full bg-party-sage"></span>
+          Save the Date
+        </span>
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-party-pink font-display text-xs font-extrabold text-party-bg">
+          XV
+        </span>
+      </div>
+
+      <!-- Foto Teaser Compacta -->
+      <div class="relative mt-4 overflow-hidden rounded-[24px] border border-party-cream/15">
+        <img src="assets/img/hero-debutante.jpg"
+          alt="Valentina Moraes — Save the Date 15 Anos"
+          class="aspect-[16/11] w-full object-cover object-top"
+          loading="eager" decoding="async">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-party-bg via-transparent to-transparent opacity-85"></div>
+        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between">
+          <span id="std-guest" class="text-xs font-bold text-party-cream">Guarde essa noite</span>
+          <span class="rounded-full border border-party-cream/25 bg-party-bg/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-party-sage backdrop-blur-sm">
+            São Paulo · SP
+          </span>
+        </div>
+      </div>
+
+      <!-- Título & Data em Destaque -->
+      <div class="mt-5 text-center">
+        <h1 class="font-display text-[28px] font-extrabold leading-[1.04] tracking-tight text-white sm:text-[31px]">
+          VALENTINA <span class="text-party-pink">XV</span>
+        </h1>
+
+        <div class="mt-4 rounded-2xl border border-party-teal/45 bg-party-teal/15 px-4 py-3.5">
+          <span class="block text-[11px] font-bold uppercase tracking-[0.22em] text-party-sage">Sábado · Noite</span>
+          <p class="mt-1 font-display text-xl font-extrabold tracking-wide text-party-cream sm:text-2xl tabular-nums">
+            18 · OUTUBRO · 2027
+          </p>
+        </div>
+      </div>
+
+      <!-- Contagem Regressiva em Dias -->
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center" aria-live="polite">
+        <div class="rounded-2xl border border-party-cream/15 bg-party-bg/70 px-2 py-3">
+          <span id="std-days" class="block font-sans text-xl font-bold text-party-pink tabular-nums">--</span>
+          <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-party-muted">Dias</span>
+        </div>
+        <div class="rounded-2xl border border-party-cream/15 bg-party-bg/70 px-2 py-3">
+          <span id="std-hours" class="block font-sans text-xl font-bold text-white tabular-nums">--</span>
+          <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-party-muted">Horas</span>
+        </div>
+        <div class="rounded-2xl border border-party-teal/45 bg-party-teal/20 px-2 py-3">
+          <span id="std-mins" class="block font-sans text-xl font-bold text-party-cream tabular-nums">--</span>
+          <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-party-sage">Min</span>
+        </div>
+      </div>
+
+      <!-- Ações Principais: Salvar na Agenda (Google Agenda + Calendário iPhone) -->
+      <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <a id="std-google-cal" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 rounded-full bg-party-pink px-5 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-party-bg shadow-[0_10px_24px_rgba(251,113,138,0.35)] transition-transform active:scale-95">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/>
+          </svg>
+          Google Agenda
+        </a>
+        <button id="std-apple-cal" type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-full bg-party-teal px-5 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(66,152,143,0.32)] transition-transform active:scale-95">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/>
+          </svg>
+          Calendário iPhone
+        </button>
+      </div>
+
+      <!-- Aviso Curto -->
+      <p class="mt-5 border-t border-party-cream/15 pt-4 text-center text-xs leading-relaxed text-party-muted">
+        Em breve enviaremos o convite oficial com local, dress code e todos os detalhes da festa.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      /* 1. Saudação Nominativa opcional (?convidado=Ana+Clara) */
+      const params = new URLSearchParams(window.location.search);
+      const guest = (params.get('convidado') || params.get('nome') || '').trim().replace(/[<>]/g, '');
+      if (guest) {
+        document.getElementById('std-guest').textContent = guest + ', guarde essa noite';
+      }
+
+      /* 2. Entrada suave GSAP */
+      if (typeof gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.from('.std-reveal', { y: 20, opacity: 0, duration: 0.7, ease: 'power3.out' });
+      }
+
+      /* 3. Contagem Regressiva (18/10/2027 20:30 BRT) */
+      const target = new Date('2027-10-18T20:30:00-03:00').getTime();
+      const elD = document.getElementById('std-days');
+      const elH = document.getElementById('std-hours');
+      const elM = document.getElementById('std-mins');
+
+      function tick() {
+        const diff = Math.max(0, target - Date.now());
+        elD.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        elH.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        elM.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      }
+      tick();
+      setInterval(tick, 30000);
+
+      /* 4. Google Agenda & Calendário iPhone */
+      const title = 'Save the Date — 15 Anos de Valentina Moraes';
+      const details = 'Guarde essa noite! Em breve enviaremos o convite oficial com local e detalhes da festa.';
+      const loc = 'São Paulo - SP';
+
+      document.getElementById('std-google-cal').href =
+        'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+        '&text=' + encodeURIComponent(title) +
+        '&dates=20271018T233000Z/20271019T060000Z' +
+        '&details=' + encodeURIComponent(details) +
+        '&location=' + encodeURIComponent(loc);
+
+      document.getElementById('std-apple-cal').addEventListener('click', () => {
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Oppikofer Studio Web//Valentina XV Save the Date//PT',
+          'BEGIN:VEVENT',
+          'UID:valentina-xv-std-2027@oppikoferstudioweb',
+          'DTSTAMP:20261211T133000Z',
+          'DTSTART:20271018T233000Z',
+          'DTEND:20271019T060000Z',
+          'SUMMARY:' + title,
+          'DESCRIPTION:' + details,
+          'LOCATION:' + loc,
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'save-the-date-valentina-15-anos.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    });
+  </script>
+</body>
+</html>

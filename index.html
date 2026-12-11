@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#241222">
+  <title>Valentina XV • A Noite é Nossa</title>
+  <meta name="description" content="Convite digital interativo dos 15 anos de Valentina Moraes. Desbloqueie seu Backstage Pass, confirme na Lista VIP e adicione sua música na Playlist da Pista.">
+
+  <!-- Open Graph / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://demo-festa-15.vercel.app/">
+  <meta property="og:title" content="Valentina XV • A Noite é Nossa">
+  <meta property="og:description" content="Você está na Lista VIP dos 15 anos da Valentina. Abra o convite, confirme presença e escolha o som da pista.">
+  <meta property="og:image" content="https://demo-festa-15.vercel.app/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Favicon Exclusivo XV -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2340223C'/%3E%3Crect x='3' y='3' width='58' height='58' rx='15' fill='none' stroke='%23FB718A' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='Arial,sans-serif' font-size='26' font-weight='900' fill='%23F1DDBA' text-anchor='middle'%3EXV%3C/text%3E%3C/svg%3E">
+
+  <!-- Tipografia 100% Jovem e Firme no Mobile: Syne (Display) + Space Grotesk (Corpo/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP 3 + ScrollTrigger + Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            party: {
+              bg: '#21111F',        /* 70% Base profunda derivada de #40223C */
+              plum: '#40223C',      /* 70% Ameixa principal da paleta */
+              card: '#2D172B',      /* 70% Superfície de cards */
+              cardLight: '#40223C', /* 70% Superfície elevada exata #40223C */
+              teal: '#42988F',      /* 20% Turquesa esmeralda de equilíbrio */
+              sage: '#B1C592',      /* Sálvia suave para status/detalhes */
+              cream: '#F1DDBA',     /* 20% Champagne luminoso */
+              pink: '#FB718A',      /* 10% Coral Rosa Pop (CTAs e acento) */
+              pinkSoft: '#FB718A',
+              silver: '#F1DDBA',
+              white: '#FFFDF9',
+              muted: '#D4C3CE'
+            }
+          },
+          fontFamily: {
+            display: ['Syne', 'system-ui', 'sans-serif'],
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #21111F;
+      color: #FFFDF9;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.gate-locked {
+      overflow: hidden;
+      height: 100svh;
+    }
+
+    /* Luz ambiente 70/20/10: Ameixa dominante + presença marcante Turquesa (#42988F) + toque Coral (#FB718A) */
+    .party-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(251, 113, 138, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 86% 24%, rgba(66, 152, 143, 0.28) 0%, transparent 46%),
+        radial-gradient(circle at 18% 72%, rgba(66, 152, 143, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 78% 88%, rgba(177, 197, 146, 0.12) 0%, transparent 42%);
+    }
+
+    /* Abertura Backstage Pass 3D Holográfico */
+    #vip-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      background: radial-gradient(circle at 50% 22%, #40223C 0%, #1C0E1A 74%);
+      perspective: 1200px;
+    }
+
+    .pass-3d-wrap {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .holo-pass {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(150deg, rgba(64, 34, 60, 0.94) 0%, rgba(33, 17, 31, 0.96) 62%, rgba(66, 152, 143, 0.24) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(241, 221, 186, 0.28);
+      box-shadow: inset 0 1px 0 rgba(241, 221, 186, 0.28), 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(251, 113, 138, 0.16);
+    }
+
+    .holo-sheen {
+      position: absolute;
+      inset: -60%;
+      background: linear-gradient(115deg, transparent 38%, rgba(241, 221, 186, 0.16) 47%, rgba(66, 152, 143, 0.22) 53%, transparent 62%);
+      transform: translateX(-60%);
+      animation: holoSweep 4.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes holoSweep {
+      0%, 100% { transform: translateX(-55%) rotate(8deg); }
+      50% { transform: translateX(55%) rotate(8deg); }
+    }
+
+    /* Vidro flutuante */
+    .glass-party {
+      background: rgba(64, 34, 60, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(241, 221, 186, 0.16);
+      box-shadow: inset 0 1px 0 rgba(241, 221, 186, 0.14);
+    }
+
+    /* Marquee cinético contínuo (mobile e desktop widescreen) */
+    @keyframes marqueeRun {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .marquee-track {
+      display: flex;
+      flex-wrap: nowrap;
+      width: max-content;
+      will-change: transform;
+      animation: marqueeRun 22s linear infinite;
+    }
+
+    .marquee-group {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 2rem;
+      padding-right: 2rem;
+    }
+
+    /* Equalizador do player de áudio */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 14px;
+      border-radius: 99px;
+      background: #42988F;
+      transform-origin: bottom;
+      transform: scaleY(0.3);
+    }
+
+    .audio-playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite; }
+    .audio-playing .eq-bar:nth-child(2) { animation: eqBounce 0.42s ease-in-out 0.12s infinite; }
+    .audio-playing .eq-bar:nth-child(3) { animation: eqBounce 0.62s ease-in-out 0.22s infinite; }
+    .audio-playing .eq-bar:nth-child(4) { animation: eqBounce 0.48s ease-in-out 0.08s infinite; }
+
+    /* Ocultar scrollbar no carrossel horizontal de recados */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .holo-sheen, .audio-playing .eq-bar {
+        animation: none !important;
+      }
+      .marquee-track {
+        animation-duration: 38s;
+      }
+    }
+  </style>
+</head>
+<body class="gate-locked bg-party-bg text-party-white selection:bg-party-pink/40 selection:text-white">
+
+  <div class="party-ambient" aria-hidden="true"></div>
+
+  <!-- Trilha Instrumental Animada (Club House / Pop Synth Loop) -->
+  <audio id="bg-music" loop preload="metadata">
+    <source src="musica-15-anos.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ===================================================================== -->
+  <!-- ABERTURA INTERATIVA 3D: BACKSTAGE PASS HOLOGRÁFICO                    -->
+  <!-- ===================================================================== -->
+  <div id="vip-gate" role="dialog" aria-modal="true" aria-label="Ingresso VIP dos 15 anos de Valentina Moraes">
+    <div id="pass-3d-wrap" class="pass-3d-wrap w-[calc(100%-2rem)] max-w-[362px]">
+      <div class="holo-pass rounded-[32px] p-6">
+        <div class="holo-sheen" aria-hidden="true"></div>
+
+        <!-- Furo superior de crachá VIP -->
+        <div class="mx-auto mb-5 h-2 w-14 rounded-full bg-white/20" aria-hidden="true"></div>
+
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-2 rounded-full border border-party-teal/60 bg-party-teal/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-party-cream">
+            <span class="h-1.5 w-1.5 rounded-full bg-party-sage"></span>
+            Backstage VIP
+          </span>
+          <span class="text-xs font-bold tracking-[0.16em] text-party-cream tabular-nums">18 · OUT · 2027</span>
+        </div>
+
+        <div class="mt-6">
+          <p id="gate-guest-label" class="text-xs font-semibold uppercase tracking-[0.18em] text-party-pinkSoft">
+            Acesso liberado
+          </p>
+          <h1 class="mt-2 font-display text-[28px] font-extrabold leading-[1.02] tracking-tight text-white sm:text-[32px]">
+            VALENTINA<br>
+            <span class="text-party-pinkSoft">XV ANOS</span>
+          </h1>
+          <p id="gate-guest-msg" class="mt-3 text-sm leading-relaxed text-party-muted">
+            Prepara o look e a energia. A melhor noite do ano vai começar e o seu nome já está na lista.
+          </p>
+        </div>
+
+        <!-- Faixa de ingresso com código de barras -->
+        <div class="mt-6 flex items-center justify-between rounded-2xl border border-white/15 bg-black/40 px-4 py-3">
+          <div>
+            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-party-muted">Local · Horário</span>
+            <span class="text-xs font-bold text-white">Espaço Lumière · 20h30</span>
+          </div>
+          <!-- Código de barras SVG -->
+          <svg class="h-7 w-16 text-white/75" viewBox="0 0 64 28" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="0" width="3" height="28"/>
+            <rect x="5" y="0" width="1.5" height="28"/>
+            <rect x="9" y="0" width="4" height="28"/>
+            <rect x="15" y="0" width="2" height="28"/>
+            <rect x="20" y="0" width="1.5" height="28"/>
+            <rect x="24" y="0" width="4.5" height="28"/>
+            <rect x="31" y="0" width="2" height="28"/>
+            <rect x="35" y="0" width="3" height="28"/>
+            <rect x="41" y="0" width="1.5" height="28"/>
+            <rect x="45" y="0" width="4" height="28"/>
+            <rect x="52" y="0" width="2" height="28"/>
+            <rect x="57" y="0" width="3.5" height="28"/>
+            <rect x="62" y="0" width="2" height="28"/>
+          </svg>
+        </div>
+
+        <div class="mt-6 flex flex-col gap-2.5">
+          <button id="btn-open-sound" type="button"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-party-pink px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-party-bg shadow-[0_12px_30px_rgba(251,113,138,0.4)] transition-transform active:scale-[0.97]">
+            <span>Bora pra Festa</span>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+
+          <button id="btn-open-mute" type="button"
+            class="w-full py-2 text-center text-xs font-semibold uppercase tracking-[0.16em] text-party-muted transition-colors hover:text-white">
+            Entrar sem música
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Flutuante Compacto (abaixo da barra de portfólio de 38px, sem sobrepor nada) -->
+  <button id="audio-toggle" type="button" aria-label="Alternar música da festa"
+    class="glass-party fixed right-4 top-14 z-50 hidden items-center gap-2.5 rounded-full px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xl transition-transform active:scale-95">
+    <span class="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </span>
+    <span id="audio-label">Som</span>
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL — MOBILE-FIRST 390PX                               -->
+  <!-- ===================================================================== -->
+  <main class="relative z-10 mx-auto w-full max-w-[1140px]">
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 1: HERO VIBRANTE + FOTO FESTA + CONTAGEM REGRESSIVA           -->
+    <!-- =================================================================== -->
+    <section id="topo" class="px-5 pb-10 pt-6 md:px-10 md:py-14">
+      <!-- Topo minimalista (canto direito livre para o player de áudio flutuante) -->
+      <header class="flex items-center justify-between pb-5 pr-24">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-party-pink font-display text-xs font-extrabold text-white">XV</span>
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-party-silver">Valentina Moraes</span>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
+        <!-- Foto Vibrante com Data & Horário em Destaque -->
+        <div class="hero-anim md:col-span-5">
+          <div class="relative overflow-hidden rounded-[32px] border border-white/15 bg-party-card shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
+            <img src="assets/img/hero-debutante.jpg"
+              alt="Valentina Moraes sorrindo com vestido brilhante e sparkler na festa de 15 anos"
+              class="aspect-[4/5] w-full object-cover object-top"
+              loading="eager" decoding="async">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-party-bg via-party-bg/35 to-transparent opacity-95"></div>
+
+            <!-- Selo flutuante -->
+            <div class="glass-party absolute left-4 top-4 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+              Save the Night
+            </div>
+
+            <!-- Bloco de Data + Horário destacado na foto -->
+            <div class="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/15 bg-party-bg/80 p-3.5 backdrop-blur-md">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-party-pinkSoft">Sábado · 18 Out 2027</span>
+                  <span class="mt-0.5 block font-display text-lg font-extrabold leading-tight text-white">20h30 · Espaço Lumière</span>
+                </div>
+                <span class="shrink-0 rounded-xl bg-party-pink px-3 py-1.5 font-display text-xs font-extrabold text-white">
+                  XV
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copy Jovem + Nominativo + Data + Placar Contagem Regressiva -->
+        <div class="hero-anim md:col-span-7 md:pl-2">
+          <div id="guest-pill" class="inline-flex items-center gap-2 rounded-full border border-party-teal/55 bg-party-teal/20 px-4 py-1.5 text-xs font-bold text-party-cream">
+            <span class="h-2 w-2 rounded-full bg-party-sage"></span>
+            <span id="guest-greeting">Você está na Lista VIP</span>
+          </div>
+
+          <h2 class="mt-4 font-display text-[29px] font-extrabold leading-[1.06] tracking-tight text-white sm:text-[36px] md:text-[50px]">
+            A NOITE É <span class="text-party-pinkSoft">NOSSA.</span><br>
+            VEM CELEBRAR!
+          </h2>
+
+          <p class="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-party-muted md:text-base">
+            15 anos só acontecem uma vez. Vai ter welcome drinks, jantar, pista bombando com DJ até amanhecer e a galera toda reunida.
+          </p>
+
+          <!-- Cartão de Data & Horário completo (visível na 1ª dobra no mobile e desktop) -->
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-white/12 bg-party-card/85 px-4 py-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-bold text-white">
+              <span class="h-2 w-2 rounded-full bg-party-pink"></span>
+              <span>Sábado, 18 de Outubro de 2027</span>
+            </div>
+            <span class="text-party-muted">·</span>
+            <span class="font-semibold text-party-silver tabular-nums">A partir das 20h30</span>
+          </div>
+
+          <!-- Contagem Regressiva Placar Luminoso -->
+          <div class="mt-6 grid grid-cols-4 gap-2" aria-live="polite">
+            <div class="glass-party rounded-2xl px-1.5 py-3.5 text-center">
+              <span id="cd-days" class="block font-sans text-xl font-bold text-white tabular-nums sm:text-2xl md:text-3xl">--</span>
+              <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-party-muted">Dias</span>
+            </div>
+            <div class="glass-party rounded-2xl px-1.5 py-3.5 text-center">
+              <span id="cd-hours" class="block font-sans text-xl font-bold text-white tabular-nums sm:text-2xl md:text-3xl">--</span>
+              <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-party-muted">Horas</span>
+            </div>
+            <div class="glass-party rounded-2xl px-1.5 py-3.5 text-center">
+              <span id="cd-mins" class="block font-sans text-xl font-bold text-white tabular-nums sm:text-2xl md:text-3xl">--</span>
+              <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-party-muted">Min</span>
+            </div>
+            <div class="rounded-2xl border border-party-pink/60 bg-party-pink/20 px-1.5 py-3.5 text-center shadow-[0_0_24px_rgba(236,72,153,0.22)]">
+              <span id="cd-secs" class="block font-sans text-xl font-bold text-party-pinkSoft tabular-nums sm:text-2xl md:text-3xl">--</span>
+              <span class="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-white">Seg</span>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+            <a href="#rsvp"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-party-pink px-7 py-4 text-sm font-bold uppercase tracking-[0.12em] text-party-bg shadow-[0_10px_28px_rgba(251,113,138,0.38)] transition-transform active:scale-[0.98]">
+              Confirmar Presença + DJ
+            </a>
+            <a href="#stories-roteiro"
+              class="inline-flex items-center justify-center gap-2 rounded-full border border-party-teal bg-party-teal/30 px-7 py-4 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_22px_rgba(66,152,143,0.28)] transition-colors hover:bg-party-teal">
+              Ver a Festa
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FAIXA CINÉTICA FULL-BLEED (MARQUEE CONTÍNUO MOBILE & DESKTOP)       -->
+    <!-- =================================================================== -->
+    <div class="relative left-1/2 my-4 w-screen -translate-x-1/2 overflow-hidden border-y border-party-teal/45 bg-party-teal/20 py-3.5" aria-hidden="true">
+      <div class="marquee-track font-display text-xs font-extrabold uppercase tracking-[0.26em] text-party-cream">
+        <div class="marquee-group">
+          <span>VALENTINA XV</span><span class="text-party-sage">•</span>
+          <span>18 OUT 2027</span><span class="text-party-pink">•</span>
+          <span>OPEN BAR TEEN</span><span class="text-party-sage">•</span>
+          <span>PISTA DJ ATÉ AMANHECER</span><span class="text-party-pink">•</span>
+          <span>SAVE THE NIGHT</span><span class="text-party-sage">•</span>
+          <span>VALENTINA XV</span><span class="text-party-pink">•</span>
+          <span>18 OUT 2027</span><span class="text-party-sage">•</span>
+          <span>OPEN BAR TEEN</span><span class="text-party-pink">•</span>
+          <span>PISTA DJ ATÉ AMANHECER</span><span class="text-party-sage">•</span>
+          <span>SAVE THE NIGHT</span><span class="text-party-pink">•</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>VALENTINA XV</span><span class="text-party-sage">•</span>
+          <span>18 OUT 2027</span><span class="text-party-pink">•</span>
+          <span>OPEN BAR TEEN</span><span class="text-party-sage">•</span>
+          <span>PISTA DJ ATÉ AMANHECER</span><span class="text-party-pink">•</span>
+          <span>SAVE THE NIGHT</span><span class="text-party-sage">•</span>
+          <span>VALENTINA XV</span><span class="text-party-pink">•</span>
+          <span>18 OUT 2027</span><span class="text-party-sage">•</span>
+          <span>OPEN BAR TEEN</span><span class="text-party-pink">•</span>
+          <span>PISTA DJ ATÉ AMANHECER</span><span class="text-party-sage">•</span>
+          <span>SAVE THE NIGHT</span><span class="text-party-pink">•</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 2: PROGRAMAÇÃO ESTILO STORIES INTERATIVO (SEM TIMELINE!)      -->
+    <!-- =================================================================== -->
+    <section id="stories-roteiro" class="gsap-section px-5 py-14 md:px-10">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.22em] text-party-sage">O que vai rolar</span>
+          <h2 class="mt-2 font-display text-[32px] font-extrabold leading-tight text-white md:text-4xl">
+            ROTEIRO EM <span class="text-party-teal">STORIES</span>
+          </h2>
+        </div>
+        <p class="max-w-[38ch] text-sm text-party-muted">
+          Toque nos capítulos abaixo para ver o clima de cada parte da noite.
+        </p>
+      </div>
+
+      <!-- Chips de navegação estilo Stories -->
+      <div class="mt-7 grid grid-cols-4 gap-2" role="tablist" aria-label="Momentos da festa">
+        <button type="button" data-story="0" role="tab" aria-selected="true"
+          class="story-tab rounded-2xl border border-party-pink bg-party-pink/20 px-2 py-2.5 text-center transition-all">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-party-pinkSoft tabular-nums">20h30</span>
+          <span class="mt-0.5 block text-xs font-bold text-white">Welcome</span>
+        </button>
+        <button type="button" data-story="1" role="tab" aria-selected="false"
+          class="story-tab rounded-2xl border border-white/10 bg-party-card px-2 py-2.5 text-center transition-all">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-party-muted tabular-nums">21h30</span>
+          <span class="mt-0.5 block text-xs font-bold text-party-silver">Jantar</span>
+        </button>
+        <button type="button" data-story="2" role="tab" aria-selected="false"
+          class="story-tab rounded-2xl border border-white/10 bg-party-card px-2 py-2.5 text-center transition-all">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-party-muted tabular-nums">22h45</span>
+          <span class="mt-0.5 block text-xs font-bold text-party-silver">Valsa</span>
+        </button>
+        <button type="button" data-story="3" role="tab" aria-selected="false"
+          class="story-tab rounded-2xl border border-white/10 bg-party-card px-2 py-2.5 text-center transition-all">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-party-muted tabular-nums">23h30</span>
+          <span class="mt-0.5 block text-xs font-bold text-party-silver">Balada</span>
+        </button>
+      </div>
+
+      <!-- Card Visual Interativo estilo Story -->
+      <div id="story-stage" class="mt-5 overflow-hidden rounded-[32px] border border-white/15 bg-party-card shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <div class="relative md:col-span-7">
+            <img id="story-img" src="assets/img/hero-debutante.jpg"
+              alt="Momento da festa de 15 anos"
+              class="aspect-[16/11] w-full object-cover object-center transition-opacity duration-300 md:h-full md:aspect-auto">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-party-card via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-party-card"></div>
+            <span id="story-time" class="glass-party absolute left-4 top-4 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-widest text-white tabular-nums">
+              20H30 · CAPÍTULO 01
+            </span>
+          </div>
+
+          <div class="flex flex-col justify-between p-6 md:col-span-5 md:p-8">
+            <div>
+              <span id="story-tag" class="text-xs font-bold uppercase tracking-[0.2em] text-party-pinkSoft">Lounge &amp; Fotos</span>
+              <h3 id="story-title" class="mt-2 font-display text-2xl font-extrabold text-white md:text-3xl">
+                WELCOME DRINKS &amp; FLASHES
+              </h3>
+              <p id="story-desc" class="mt-3 text-sm leading-relaxed text-party-muted">
+                Chegada da turma no lounge, drinks autorais sem álcool, painel de fotos neon-prata e música animada para esquentar o clima.
+              </p>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+              <button id="story-prev" type="button"
+                class="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-party-pinkSoft active:scale-95">
+                Anterior
+              </button>
+              <span id="story-counter" class="text-xs font-bold text-party-muted tabular-nums">1 / 4</span>
+              <button id="story-next" type="button"
+                class="inline-flex items-center gap-1.5 rounded-full bg-party-teal px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-transform hover:bg-party-teal/90 active:scale-95">
+                Próximo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 3: DRESS CODE & DICAS DE PRESENTE (BENTO GRID — SEM PIX!)     -->
+    <!-- =================================================================== -->
+    <section id="guia" class="gsap-section px-5 py-10 md:px-10">
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-12">
+        <!-- Lookbook / Dress Code -->
+        <div class="gsap-card rounded-[32px] border border-white/12 bg-party-card p-6 md:col-span-6 md:p-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-party-pinkSoft">Dress Code</span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-white md:text-3xl">
+            CAPRICHA NO LOOK
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-party-muted">
+            Esporte Fino / Festa Noturna. Vestidos, macacões, alfaiataria moderna e brilho estão super liberados. Só deixamos o <strong class="text-white">branco e o rosa paetê</strong> reservados para a Valentina.
+          </p>
+
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-party-cream/15 bg-party-bg/70 px-3 py-3.5 text-center">
+              <span class="block h-8 w-8 rounded-full border border-party-cream/30 bg-[#40223C]"></span>
+              <span class="mt-2 block text-xs font-bold text-party-cream">Ameixa</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-party-teal/50 bg-party-teal/20 px-3 py-3.5 text-center">
+              <span class="block h-8 w-8 rounded-full border border-party-cream/30 bg-[#42988F]"></span>
+              <span class="mt-2 block text-xs font-bold text-party-cream">Esmeralda</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-party-cream/15 bg-party-bg/70 px-3 py-3.5 text-center">
+              <span class="block h-8 w-8 rounded-full border border-party-cream/30 bg-[#F1DDBA]"></span>
+              <span class="mt-2 block text-xs font-bold text-party-cream">Champagne</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-party-cream/15 bg-party-bg/70 px-3 py-3.5 text-center">
+              <span class="block h-8 w-8 rounded-full border border-party-cream/30 bg-[#111015]"></span>
+              <span class="mt-2 block text-xs font-bold text-party-cream">Preto</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dicas de Presente (Elegante para 15 anos, com destaque do Verde Esmeralda/Sálvia) -->
+        <div class="gsap-card rounded-[32px] border border-party-teal/45 bg-gradient-to-br from-party-teal/25 via-party-card to-party-bg p-6 md:col-span-6 md:p-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-party-sage">Dicas de Mimo</span>
+          <h2 class="mt-2 font-display text-2xl font-extrabold text-white md:text-3xl">
+            SE QUISER MIMAR A VALEN
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-party-muted">
+            Sua presença na pista já faz a festa completa. Mas se quiser levar uma lembrança, aqui vão os gostos dela:
+          </p>
+
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl border border-party-teal/35 bg-party-bg/65 p-4">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-party-sage">Moda &amp; Calçado</span>
+              <p class="mt-1 text-sm font-bold text-white">Roupa P / 36 · Pé 37</p>
+            </div>
+            <div class="rounded-2xl border border-party-teal/35 bg-party-bg/65 p-4">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-party-sage">Beauty</span>
+              <p class="mt-1 text-sm font-bold text-white">Gloss, skincare e florais</p>
+            </div>
+            <div class="rounded-2xl border border-party-teal/35 bg-party-bg/65 p-4">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-party-sage">Acessórios</span>
+              <p class="mt-1 text-sm font-bold text-white">Prata, bolsas mini</p>
+            </div>
+            <div class="rounded-2xl border border-party-teal/35 bg-party-bg/65 p-4">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-party-sage">Cultura &amp; Tech</span>
+              <p class="mt-1 text-sm font-bold text-white">Livros YA, música, foto</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 4: LOCALIZAÇÃO + SALVAR NA AGENDA                             -->
+    <!-- =================================================================== -->
+    <section id="local" class="gsap-section px-5 py-8 md:px-10">
+      <div class="gsap-card rounded-[32px] border border-party-teal/40 bg-gradient-to-br from-party-plum via-party-card to-party-bg p-6 md:p-9">
+        <div class="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+          <div class="md:col-span-6">
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-party-teal">Onde vai ser</span>
+            <h2 class="mt-2 font-display text-3xl font-extrabold text-white">ESPAÇO LUMIÈRE</h2>
+            <p class="mt-2 text-sm leading-relaxed text-party-muted">
+              Av. Europa, 840 · Jardins, São Paulo — SP<br>
+              Valet na porta e área dedicada para embarque de carros de aplicativo.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 md:col-span-6">
+            <a href="https://maps.google.com/?q=Av.+Europa,+840,+Jardins,+Sao+Paulo" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-2xl border border-party-cream/20 bg-white/5 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-party-cream transition-colors hover:border-party-teal active:scale-95">
+              Google Maps
+            </a>
+            <a href="https://waze.com/ul?q=Av.+Europa+840+Jardins+Sao+Paulo" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-2xl border border-party-cream/20 bg-white/5 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-party-cream transition-colors hover:border-party-teal active:scale-95">
+              Abrir Waze
+            </a>
+            <a id="btn-google-cal" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-2xl bg-party-cream px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-party-bg transition-transform active:scale-95">
+              Google Agenda
+            </a>
+            <button id="btn-apple-cal" type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-2xl bg-party-teal px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_8px_20px_rgba(66,152,143,0.35)] transition-colors hover:bg-party-teal/90 active:scale-95">
+              Calendário iPhone
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 5: RSVP LISTA VIP + PLAYLIST COLABORATIVA DA PISTA            -->
+    <!-- =================================================================== -->
+    <section id="rsvp" class="gsap-section px-5 py-12 md:px-10">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+        <!-- Formulário RSVP -->
+        <div class="gsap-card rounded-[32px] border border-white/12 bg-party-card p-6 md:col-span-6 md:p-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-party-pinkSoft">Lista VIP</span>
+          <h2 class="mt-2 font-display text-[30px] font-extrabold leading-tight text-white">
+            CONFIRME E ESCOLHA O SOM
+          </h2>
+          <p class="mt-2 text-sm text-party-muted">
+            Confirme até 01/10/2027. A música que você indicar entra direto na Playlist do DJ ao lado.
+          </p>
+
+          <form id="rsvp-form" class="mt-6 space-y-4" novalidate>
+            <div class="flex flex-col gap-1.5">
+              <label for="rsvp-name" class="text-xs font-bold uppercase tracking-[0.14em] text-party-silver">Seu nome</label>
+              <input id="rsvp-name" type="text" required placeholder="Ex.: Ana Clara e família"
+                class="w-full rounded-2xl border border-white/15 bg-party-bg px-4 py-3.5 text-sm text-white placeholder:text-party-muted/50 focus:border-party-pink focus:outline-none">
+              <p id="rsvp-name-error" class="hidden text-xs font-semibold text-party-pinkSoft">Digite seu nome para entrar na Lista VIP.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="attending" value="sim" checked class="peer sr-only">
+                <span class="flex items-center justify-center rounded-2xl border border-white/15 bg-party-bg px-3 py-3 text-xs font-bold uppercase tracking-wider text-party-muted transition-all peer-checked:border-party-pink peer-checked:bg-party-pink peer-checked:text-white">
+                  Tô dentro!
+                </span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="attending" value="nao" class="peer sr-only">
+                <span class="flex items-center justify-center rounded-2xl border border-white/15 bg-party-bg px-3 py-3 text-xs font-bold uppercase tracking-wider text-party-muted transition-all peer-checked:border-white peer-checked:bg-white peer-checked:text-party-bg">
+                  Não consigo ir
+                </span>
+              </label>
+            </div>
+
+            <div id="guests-wrapper" class="flex flex-col gap-1.5">
+              <label for="rsvp-guests" class="text-xs font-bold uppercase tracking-[0.14em] text-party-silver">Quantas pessoas?</label>
+              <select id="rsvp-guests"
+                class="w-full rounded-2xl border border-white/15 bg-party-bg px-4 py-3.5 text-sm text-white focus:border-party-pink focus:outline-none">
+                <option value="1">1 pessoa (só eu)</option>
+                <option value="2">2 pessoas</option>
+                <option value="3">3 pessoas</option>
+                <option value="4">4 pessoas</option>
+                <option value="5">5 pessoas</option>
+              </select>
+            </div>
+
+            <div id="song-wrapper" class="flex flex-col gap-1.5">
+              <label for="rsvp-song" class="text-xs font-bold uppercase tracking-[0.14em] text-party-silver">
+                Música obrigatória na pista <span class="font-normal normal-case text-party-muted">(vai pro DJ)</span>
+              </label>
+              <input id="rsvp-song" type="text" placeholder="Ex.: Espresso - Sabrina Carpenter"
+                class="w-full rounded-2xl border border-white/15 bg-party-bg px-4 py-3.5 text-sm text-white placeholder:text-party-muted/50 focus:border-party-pink focus:outline-none">
+            </div>
+
+            <button type="submit"
+              class="w-full rounded-full bg-party-pink px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-party-bg shadow-[0_10px_28px_rgba(251,113,138,0.38)] transition-transform active:scale-[0.98]">
+              Confirmar na Lista VIP
+            </button>
+          </form>
+
+          <!-- Sucesso RSVP -->
+          <div id="rsvp-success" class="mt-6 hidden rounded-3xl border border-party-sage/45 bg-party-teal/20 p-5">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-party-sage">Confirmado</span>
+            <h3 id="rsvp-success-title" class="mt-1 font-display text-xl font-extrabold text-white">Nome na Lista VIP!</h3>
+            <p id="rsvp-success-msg" class="mt-2 text-sm text-party-cream"></p>
+            <button id="rsvp-edit-btn" type="button"
+              class="mt-4 text-xs font-bold uppercase tracking-wider text-white underline underline-offset-4">
+              Editar resposta
+            </button>
+          </div>
+        </div>
+
+        <!-- Playlist Colaborativa da Pista (Visual Player de Streaming) -->
+        <div class="gsap-card flex flex-col justify-between rounded-[32px] border border-party-teal/55 bg-gradient-to-b from-party-teal/25 via-party-plum to-party-card p-6 md:col-span-6 md:p-8">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-party-teal">
+                <span class="h-2 w-2 rounded-full bg-party-sage"></span>
+                Playlist da Pista
+              </span>
+              <span id="playlist-count" class="rounded-full bg-party-teal/25 px-3 py-1 text-[11px] font-bold text-party-cream tabular-nums">4 faixas</span>
+            </div>
+
+            <h3 class="mt-2 font-display text-2xl font-extrabold text-white">
+              PISTA DA VALENTINA
+            </h3>
+            <p class="mt-1 text-xs text-party-muted">
+              Músicas já pedidas pela galera para o DJ tocar na balada.
+            </p>
+
+            <ul id="playlist-items" class="mt-5 space-y-2.5">
+              <!-- Populado via JS -->
+            </ul>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-xs text-party-muted">
+            Dica: envie sua música ao confirmar presença para ela aparecer aqui na hora.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 6: MURAL DA TURMA EM CARDS INCLINADOS (HORIZONTAL / STICKERS) -->
+    <!-- =================================================================== -->
+    <section id="mural" class="gsap-section py-12">
+      <div class="flex flex-col justify-between gap-4 px-5 md:flex-row md:items-end md:px-10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-party-pinkSoft">Recados da Galera</span>
+          <h2 class="mt-2 font-display text-[30px] font-extrabold text-white md:text-4xl">
+            MURAL DA <span class="text-party-pinkSoft">TURMA</span>
+          </h2>
+        </div>
+        <button id="toggle-mural-form" type="button"
+          class="inline-flex w-fit items-center gap-2 rounded-full bg-party-teal px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_8px_20px_rgba(66,152,143,0.3)] transition-colors hover:bg-party-teal/90 active:scale-95">
+          + Deixar recado
+        </button>
+      </div>
+
+      <!-- Formulário compacto expansível -->
+      <div id="mural-form-wrap" class="mx-5 mt-5 hidden rounded-3xl border border-white/15 bg-party-card p-5 md:mx-10 md:max-w-[540px]">
+        <form id="mural-form" class="space-y-3" novalidate>
+          <input id="mural-author" type="text" required placeholder="Seu nome ou apelido"
+            class="w-full rounded-2xl border border-white/15 bg-party-bg px-4 py-3 text-sm text-white placeholder:text-party-muted/50 focus:border-party-pink focus:outline-none">
+          <textarea id="mural-text" rows="2" required placeholder="Manda um recado animado para a Valentina..."
+            class="w-full rounded-2xl border border-white/15 bg-party-bg px-4 py-3 text-sm text-white placeholder:text-party-muted/50 focus:border-party-pink focus:outline-none"></textarea>
+          <p id="mural-error" class="hidden text-xs font-semibold text-party-pinkSoft">Preencha seu nome e sua mensagem.</p>
+          <button type="submit"
+            class="rounded-full bg-white px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-party-bg transition-transform active:scale-95">
+            Publicar no Mural
+          </button>
+        </form>
+      </div>
+
+      <!-- Carrossel horizontal de cartões inclinados estilo festa -->
+      <div id="mural-list" class="no-scrollbar mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pt-2 md:grid md:grid-cols-3 md:overflow-visible md:px-10">
+        <!-- Populado via JS -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/10 px-5 py-10 text-center text-xs text-party-muted">
+    <p class="font-display text-base font-extrabold tracking-wide text-white">VALENTINA MORAES • XV ANOS</p>
+    <p class="mt-1">18 de Outubro de 2027 · Espaço Lumière, São Paulo</p>
+    <div class="mt-4 flex items-center justify-center gap-4 text-[11px] font-bold uppercase tracking-[0.16em]">
+      <a href="save-the-date.html" class="text-party-pinkSoft transition-colors hover:text-white">Ver Save the Date</a>
+      <span aria-hidden="true">·</span>
+      <span class="text-party-muted/70">Oppikofer Studio Web</span>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const hasGSAP = typeof gsap !== 'undefined';
+      if (hasGSAP && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+      }
+
+      /* 1. Saudação Nominativa (?convidado=Ana+e+Familia) */
+      const params = new URLSearchParams(window.location.search);
+      const rawGuest = (params.get('convidado') || params.get('nome') || '').trim().replace(/[<>]/g, '');
+      const rsvpNameInput = document.getElementById('rsvp-name');
+
+      if (rawGuest) {
+        document.getElementById('gate-guest-label').textContent = 'VIP Pass de ' + rawGuest;
+        document.getElementById('gate-guest-msg').textContent = rawGuest + ', separa o melhor look! A pista e a noite de 15 anos da Valentina estão esperando por você.';
+        document.getElementById('guest-greeting').textContent = rawGuest + ', você está na Lista VIP';
+        if (rsvpNameInput) rsvpNameInput.value = rawGuest;
+      }
+
+      /* 2. Flutuação 3D do Backstage Pass + Abertura Explosiva */
+      const gate = document.getElementById('vip-gate');
+      const passWrap = document.getElementById('pass-3d-wrap');
+      const audio = document.getElementById('bg-music');
+      const audioBtn = document.getElementById('audio-toggle');
+      const audioLabel = document.getElementById('audio-label');
+      let isPlaying = false;
+
+      if (hasGSAP && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.to(passWrap, {
+          y: -8,
+          rotateX: 2.5,
+          rotateY: -3,
+          duration: 2.6,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut'
+        });
+      }
+
+      function syncAudioUI() {
+        audioBtn.classList.toggle('audio-playing', isPlaying);
+        audioLabel.textContent = isPlaying ? 'Pausar' : 'Som';
+      }
+
+      function runHeroEntrance() {
+        if (!hasGSAP || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        gsap.from('.hero-anim', {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.14,
+          ease: 'power3.out'
+        });
+      }
+
+      function openInvite(withSound) {
+        document.body.classList.remove('gate-locked');
+        audioBtn.classList.remove('hidden');
+        audioBtn.classList.add('inline-flex');
+
+        if (withSound && audio) {
+          audio.volume = 0.48;
+          audio.play().then(() => { isPlaying = true; syncAudioUI(); }).catch(() => { isPlaying = false; syncAudioUI(); });
+        } else {
+          isPlaying = false;
+          syncAudioUI();
+        }
+
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 85,
+            spread: 75,
+            origin: { y: 0.55 },
+            colors: ['#FB718A', '#42988F', '#F1DDBA', '#B1C592']
+          });
+        }
+
+        if (hasGSAP) {
+          gsap.killTweensOf(passWrap);
+          const tl = gsap.timeline({
+            onComplete: () => {
+              gate.style.display = 'none';
+              runHeroEntrance();
+            }
+          });
+          tl.to(passWrap, { scale: 1.06, rotateY: 16, duration: 0.28, ease: 'power2.out' })
+            .to(passWrap, { y: -90, opacity: 0, scale: 0.9, duration: 0.42, ease: 'power3.in' })
+            .to(gate, { opacity: 0, duration: 0.35, ease: 'power2.out' }, '-=0.22');
+        } else {
+          gate.style.display = 'none';
+        }
+      }
+
+      document.getElementById('btn-open-sound').addEventListener('click', () => openInvite(true));
+      document.getElementById('btn-open-mute').addEventListener('click', () => openInvite(false));
+
+      audioBtn.addEventListener('click', () => {
+        if (!audio) return;
+        if (isPlaying) {
+          audio.pause();
+          isPlaying = false;
+          syncAudioUI();
+        } else {
+          audio.volume = 0.48;
+          audio.play().then(() => { isPlaying = true; syncAudioUI(); }).catch(() => {});
+        }
+      });
+
+      /* 3. Contagem Regressiva (18/10/2027 20:30 BRT) */
+      const eventDate = new Date('2027-10-18T20:30:00-03:00').getTime();
+      const elD = document.getElementById('cd-days');
+      const elH = document.getElementById('cd-hours');
+      const elM = document.getElementById('cd-mins');
+      const elS = document.getElementById('cd-secs');
+
+      function updateCountdown() {
+        const diff = Math.max(0, eventDate - Date.now());
+        elD.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        elH.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        elM.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+        elS.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* 4. Roteiro Interativo em Stories (Zero timeline vertical) */
+      const stories = [
+        {
+          time: '20H30 · CAPÍTULO 01',
+          tag: 'Lounge & Fotos',
+          title: 'WELCOME DRINKS & FLASHES',
+          desc: 'Chegada da turma no lounge, drinks autorais sem álcool, painel de fotos e som animado para abrir a noite.',
+          img: 'assets/img/hero-debutante.jpg',
+          pos: 'object-top'
+        },
+        {
+          time: '21H30 · CAPÍTULO 02',
+          tag: 'Gastronomia',
+          title: 'JANTAR & ILHAS GOURMET',
+          desc: 'Menu contemporâneo e ilhas jovens preparadas para todo mundo comer bem e recarregar as energias para a pista.',
+          img: 'assets/img/lineup-recepcao.jpg',
+          pos: 'object-center'
+        },
+        {
+          time: '22H45 · CAPÍTULO 03',
+          tag: 'Momento Especial',
+          title: 'ENTRADA, VALSA & BRINDE',
+          desc: 'Um respiro emocionante com a entrada oficial, valsa rápida com a família e o brinde dos 15 anos.',
+          img: 'og-cover.jpg',
+          pos: 'object-center'
+        },
+        {
+          time: '23H30 · CAPÍTULO 04',
+          tag: 'After & Pista',
+          title: 'BALADA COM DJ ATÉ AMANHECER',
+          desc: 'Luzes no máximo, pop, funk chic e eletrônica na pista com as músicas que vocês escolheram na Playlist.',
+          img: 'assets/img/lineup-balada.jpg',
+          pos: 'object-center'
+        }
+      ];
+
+      let currentStory = 0;
+      const storyTabs = document.querySelectorAll('.story-tab');
+      const storyImg = document.getElementById('story-img');
+      const storyTime = document.getElementById('story-time');
+      const storyTag = document.getElementById('story-tag');
+      const storyTitle = document.getElementById('story-title');
+      const storyDesc = document.getElementById('story-desc');
+      const storyCounter = document.getElementById('story-counter');
+
+      function setStory(idx) {
+        currentStory = (idx + stories.length) % stories.length;
+        const item = stories[currentStory];
+
+        storyTabs.forEach((tab, i) => {
+          const active = i === currentStory;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.className = active
+            ? 'story-tab rounded-2xl border border-party-pink bg-party-pink/20 px-2 py-2.5 text-center transition-all'
+            : 'story-tab rounded-2xl border border-white/10 bg-party-card px-2 py-2.5 text-center transition-all';
+          tab.querySelector('span:first-child').className = active
+            ? 'block text-[10px] font-bold uppercase tracking-wider text-party-pinkSoft tabular-nums'
+            : 'block text-[10px] font-bold uppercase tracking-wider text-party-muted tabular-nums';
+          tab.querySelector('span:last-child').className = active
+            ? 'mt-0.5 block text-xs font-bold text-white'
+            : 'mt-0.5 block text-xs font-bold text-party-silver';
+        });
+
+        storyImg.src = item.img;
+        storyImg.className = 'aspect-[16/11] w-full object-cover ' + item.pos + ' transition-opacity duration-300 md:h-full md:aspect-auto';
+        storyTime.textContent = item.time;
+        storyTag.textContent = item.tag;
+        storyTitle.textContent = item.title;
+        storyDesc.textContent = item.desc;
+        storyCounter.textContent = (currentStory + 1) + ' / ' + stories.length;
+
+        if (hasGSAP) {
+          gsap.fromTo('#story-stage', { opacity: 0.78, y: 6 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' });
+        }
+      }
+
+      storyTabs.forEach((t) => t.addEventListener('click', () => setStory(Number(t.dataset.story))));
+      document.getElementById('story-prev').addEventListener('click', () => setStory(currentStory - 1));
+      document.getElementById('story-next').addEventListener('click', () => setStory(currentStory + 1));
+
+      /* 5. Google Agenda & Calendário iPhone */
+      const calTitle = '15 Anos de Valentina Moraes';
+      const calDetails = 'Festa de 15 anos de Valentina Moraes no Espaço Lumière. Traje: Esporte Fino / Festa Noturna.';
+      const calLocation = 'Espaço Lumière, Av. Europa, 840 - Jardins, São Paulo - SP';
+
+      document.getElementById('btn-google-cal').href =
+        'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+        '&text=' + encodeURIComponent(calTitle) +
+        '&dates=20271018T233000Z/20271019T060000Z' +
+        '&details=' + encodeURIComponent(calDetails) +
+        '&location=' + encodeURIComponent(calLocation);
+
+      document.getElementById('btn-apple-cal').addEventListener('click', () => {
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Oppikofer Studio Web//Valentina XV//PT',
+          'BEGIN:VEVENT',
+          'UID:valentina-xv-2027@oppikoferstudioweb',
+          'DTSTAMP:20261211T130000Z',
+          'DTSTART:20271018T233000Z',
+          'DTEND:20271019T060000Z',
+          'SUMMARY:' + calTitle,
+          'DESCRIPTION:' + calDetails,
+          'LOCATION:' + calLocation,
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'valentina-15-anos.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      /* 6. Playlist Colaborativa da Pista + RSVP */
+      const defaultTracks = [
+        { song: 'Espresso — Sabrina Carpenter', by: 'Duda & Bia', fresh: false },
+        { song: 'Levitating — Dua Lipa', by: 'Valentina', fresh: false },
+        { song: 'Blinding Lights — The Weeknd', by: 'Léo Mendes', fresh: false },
+        { song: 'Tá OK — Dennis & Kevin o Chris', by: 'Rafaela S.', fresh: false }
+      ];
+
+      function loadTracks() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('valentina_xv_playlist') || 'null');
+          return Array.isArray(saved) && saved.length ? saved : defaultTracks;
+        } catch (e) { return defaultTracks; }
+      }
+
+      const playlistEl = document.getElementById('playlist-items');
+      const playlistCount = document.getElementById('playlist-count');
+
+      function renderPlaylist() {
+        const tracks = loadTracks();
+        playlistCount.textContent = tracks.length + (tracks.length === 1 ? ' faixa' : ' faixas');
+        playlistEl.innerHTML = '';
+        tracks.slice(0, 6).forEach((t, i) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-party-bg/70 px-4 py-3';
+          li.innerHTML =
+            '<div class="flex items-center gap-3 min-w-0">' +
+              '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-party-teal/30 font-display text-xs font-extrabold text-party-sage tabular-nums">' + String(i + 1).padStart(2, '0') + '</span>' +
+              '<div class="min-w-0">' +
+                '<p class="truncate text-sm font-bold text-white"></p>' +
+                '<p class="truncate text-[11px] text-party-muted"></p>' +
+              '</div>' +
+            '</div>' +
+            (t.fresh ? '<span class="shrink-0 rounded-full bg-party-pink px-2.5 py-0.5 text-[10px] font-bold uppercase text-party-bg">Novo</span>' : '');
+          li.querySelector('p:first-child').textContent = t.song;
+          li.querySelector('p:last-child').textContent = 'Pedido de ' + t.by;
+          playlistEl.appendChild(li);
+        });
+      }
+      renderPlaylist();
+
+      const rsvpForm = document.getElementById('rsvp-form');
+      const rsvpSuccess = document.getElementById('rsvp-success');
+      const rsvpTitle = document.getElementById('rsvp-success-title');
+      const rsvpMsg = document.getElementById('rsvp-success-msg');
+      const rsvpErr = document.getElementById('rsvp-name-error');
+      const guestsWrap = document.getElementById('guests-wrapper');
+      const songWrap = document.getElementById('song-wrapper');
+
+      document.querySelectorAll('input[name="attending"]').forEach((r) => {
+        r.addEventListener('change', () => {
+          const sim = r.value === 'sim' && r.checked;
+          guestsWrap.classList.toggle('hidden', !sim);
+          songWrap.classList.toggle('hidden', !sim);
+        });
+      });
+
+      function showRsvp(data) {
+        rsvpForm.classList.add('hidden');
+        rsvpSuccess.classList.remove('hidden');
+        if (data.attending === 'sim') {
+          rsvpTitle.textContent = 'Presença garantida!';
+          rsvpMsg.textContent = 'Valeu, ' + data.name + '! Reservamos ' + data.guests + (Number(data.guests) > 1 ? ' lugares' : ' lugar') + ' na Lista VIP.' + (data.song ? ' Sua música já entrou na Playlist do DJ.' : '');
+        } else {
+          rsvpTitle.textContent = 'Resposta registrada';
+          rsvpMsg.textContent = 'Obrigado por avisar, ' + data.name + '. Vamos sentir sua falta na pista!';
+        }
+      }
+
+      const savedRsvp = localStorage.getItem('valentina_xv_rsvp_v2');
+      if (savedRsvp) {
+        try { showRsvp(JSON.parse(savedRsvp)); } catch (e) {}
+      }
+
+      rsvpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = rsvpNameInput.value.trim();
+        if (!name) {
+          rsvpErr.classList.remove('hidden');
+          rsvpNameInput.focus();
+          return;
+        }
+        rsvpErr.classList.add('hidden');
+
+        const attending = (document.querySelector('input[name="attending"]:checked') || {}).value || 'sim';
+        const guests = document.getElementById('rsvp-guests').value;
+        const song = document.getElementById('rsvp-song').value.trim();
+
+        const payload = { name, attending, guests, song };
+        localStorage.setItem('valentina_xv_rsvp_v2', JSON.stringify(payload));
+        showRsvp(payload);
+
+        if (attending === 'sim' && song) {
+          const tracks = loadTracks();
+          tracks.unshift({ song, by: name, fresh: true });
+          localStorage.setItem('valentina_xv_playlist', JSON.stringify(tracks));
+          renderPlaylist();
+        }
+
+        if (attending === 'sim' && typeof confetti === 'function') {
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 }, colors: ['#FB718A', '#42988F', '#F1DDBA', '#B1C592'] });
+        }
+      });
+
+      document.getElementById('rsvp-edit-btn').addEventListener('click', () => {
+        rsvpSuccess.classList.add('hidden');
+        rsvpForm.classList.remove('hidden');
+      });
+
+      /* 7. Mural da Turma (Cards inclinados estilo festa) */
+      const defaultNotes = [
+        { author: 'Duda & Bia', text: 'Já escolhemos os looks e estamos prontas para dominar a pista até 6h da manhã!' },
+        { author: 'Tia Camila', text: 'Que orgulho ver você completar 15 anos tão feliz e cheia de luz. Vai ser inesquecível!' },
+        { author: 'Léo Mendes', text: 'Lista VIP confirmada e música enviada pro DJ. Bora fazer história!' }
+      ];
+
+      function loadNotes() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('valentina_xv_mural_v2') || 'null');
+          return Array.isArray(saved) && saved.length ? saved : defaultNotes;
+        } catch (e) { return defaultNotes; }
+      }
+
+      const muralList = document.getElementById('mural-list');
+      const rotations = ['-rotate-1', 'rotate-1', '-rotate-[0.5deg]'];
+      const accentBars = ['bg-party-teal', 'bg-party-pink', 'bg-party-sage'];
+
+      function renderNotes() {
+        const notes = loadNotes();
+        muralList.innerHTML = '';
+        notes.forEach((n, idx) => {
+          const card = document.createElement('article');
+          card.className = 'w-[280px] shrink-0 snap-center rounded-[28px] border border-party-teal/30 bg-party-card p-5 shadow-xl md:w-auto ' + rotations[idx % rotations.length];
+          const topBar = document.createElement('div');
+          topBar.className = 'mb-3 flex items-center justify-between';
+          topBar.innerHTML = '<span class="h-2 w-10 rounded-full ' + accentBars[idx % accentBars.length] + '"></span><span class="text-[10px] font-bold uppercase tracking-widest text-party-cream/70">XV · Turma</span>';
+          const pText = document.createElement('p');
+          pText.className = 'text-sm leading-relaxed text-white/95';
+          pText.textContent = '"' + n.text + '"';
+          const pAuthor = document.createElement('p');
+          pAuthor.className = 'mt-4 text-xs font-bold uppercase tracking-[0.16em] text-party-pinkSoft';
+          pAuthor.textContent = n.author;
+          card.appendChild(topBar);
+          card.appendChild(pText);
+          card.appendChild(pAuthor);
+          muralList.appendChild(card);
+        });
+      }
+      renderNotes();
+
+      const muralWrap = document.getElementById('mural-form-wrap');
+      document.getElementById('toggle-mural-form').addEventListener('click', () => {
+        muralWrap.classList.toggle('hidden');
+      });
+
+      document.getElementById('mural-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const author = document.getElementById('mural-author').value.trim();
+        const text = document.getElementById('mural-text').value.trim();
+        const err = document.getElementById('mural-error');
+        if (!author || !text) {
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        const notes = loadNotes();
+        notes.unshift({ author, text });
+        localStorage.setItem('valentina_xv_mural_v2', JSON.stringify(notes));
+        document.getElementById('mural-author').value = '';
+        document.getElementById('mural-text').value = '';
+        muralWrap.classList.add('hidden');
+        renderNotes();
+      });
+
+      /* 8. GSAP ScrollTrigger nas seções */
+      if (hasGSAP && typeof ScrollTrigger !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.utils.toArray('.gsap-card').forEach((card) => {
+          gsap.from(card, {
+            y: 26,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              once: true
+            }
+          });
+        });
+      }
+    });
+  </script>
+
+  <!-- Barra Discreta de Portfólio Oppikofer (visível somente após abrir o convite) -->
+  <script src="https://oppikoferstudioweb.vercel.app/Assets/demo-bar.js"
+          data-modelo="Convite 15 Anos (Valentina Moraes)"
+          data-mensagem="Olá, equipe da Oppikofer Studio Web! Estava vendo o modelo de Convite Digital de 15 Anos (Valentina XV) e quero um convite interativo parecido para a minha festa."
+          defer></script>
+</body>
+</html>
