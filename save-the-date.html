@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#21111F">
   <title>Save the Date • Valentina XV Anos</title>
-  <meta name="description" content="Guarde essa noite: 18 de Outubro de 2027. Save the Date dos 15 anos de Valentina Moraes. Salve na agenda em um toque.">
+  <meta name="description" content="Guarde essa noite: 16 de Outubro de 2027. Save the Date dos 15 anos de Valentina Moraes. Salve na agenda em um toque.">
 
   <!-- Open Graph / WhatsApp -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://demo-festa-15.vercel.app/save-the-date.html">
   <meta property="og:title" content="Save the Date • Valentina XV Anos">
-  <meta property="og:description" content="Guarde a data: Sábado, 18 de Outubro de 2027. Em breve enviaremos o convite oficial.">
+  <meta property="og:description" content="Guarde a data: Sábado, 16 de Outubro de 2027. Em breve enviaremos o convite oficial.">
   <meta property="og:image" content="https://demo-festa-15.vercel.app/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -127,7 +127,7 @@
         <div class="mt-4 rounded-2xl border border-party-teal/45 bg-party-teal/15 px-4 py-3.5">
           <span class="block text-[11px] font-bold uppercase tracking-[0.22em] text-party-sage">Sábado · Noite</span>
           <p class="mt-1 font-display text-xl font-extrabold tracking-wide text-party-cream sm:text-2xl tabular-nums">
-            18 · OUTUBRO · 2027
+            16 · OUTUBRO · 2027
           </p>
         </div>
       </div>
@@ -189,8 +189,8 @@
         gsap.from('.std-reveal', { y: 20, opacity: 0, duration: 0.7, ease: 'power3.out' });
       }
 
-      /* 3. Contagem Regressiva (18/10/2027 20:30 BRT) */
-      const target = new Date('2027-10-18T20:30:00-03:00').getTime();
+      /* 3. Contagem Regressiva (16/10/2027 20:30 BRT) */
+      const target = new Date('2027-10-16T20:30:00-03:00').getTime();
       const elD = document.getElementById('std-days');
       const elH = document.getElementById('std-hours');
       const elM = document.getElementById('std-mins');
@@ -212,7 +212,7 @@
       document.getElementById('std-google-cal').href =
         'https://calendar.google.com/calendar/render?action=TEMPLATE' +
         '&text=' + encodeURIComponent(title) +
-        '&dates=20271018T233000Z/20271019T060000Z' +
+        '&dates=20271016T233000Z/20271017T060000Z' +
         '&details=' + encodeURIComponent(details) +
         '&location=' + encodeURIComponent(loc);
 
@@ -224,8 +224,8 @@
           'BEGIN:VEVENT',
           'UID:valentina-xv-std-2027@oppikoferstudioweb',
           'DTSTAMP:20261211T133000Z',
-          'DTSTART:20271018T233000Z',
-          'DTEND:20271019T060000Z',
+          'DTSTART:20271016T233000Z',
+          'DTEND:20271017T060000Z',
           'SUMMARY:' + title,
           'DESCRIPTION:' + details,
           'LOCATION:' + loc,
