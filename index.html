@@ -26,8 +26,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
   <!-- GSAP 3 + ScrollTrigger + Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
 
   <!-- Tailwind CSS -->
@@ -189,15 +189,6 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .holo-sheen, .audio-playing .eq-bar {
-        animation: none !important;
-      }
-      .marquee-track {
-        animation-duration: 38s;
-      }
-    }
   </style>
 </head>
 <body class="gate-locked bg-party-bg text-party-white selection:bg-party-pink/40 selection:text-white">
@@ -809,7 +800,7 @@
       let isPlaying = false;
       let hasOpened = false;
 
-      if (hasGSAP && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (hasGSAP) {
         gsap.to(passWrap, {
           y: -8,
           rotateX: 2.5,
@@ -827,7 +818,7 @@
       }
 
       function runHeroEntrance() {
-        if (!hasGSAP || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!hasGSAP) return;
         gsap.from('.hero-anim', {
           y: 28,
           opacity: 0,
@@ -1245,7 +1236,7 @@
       });
 
       /* 8. GSAP ScrollTrigger nas seções */
-      if (hasGSAP && typeof ScrollTrigger !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (hasGSAP && typeof ScrollTrigger !== 'undefined') {
         gsap.utils.toArray('.gsap-card').forEach((card) => {
           gsap.from(card, {
             y: 26,
@@ -1258,6 +1249,10 @@
               once: true
             }
           });
+        });
+
+        window.addEventListener('load', () => {
+          ScrollTrigger.refresh();
         });
       }
     });
